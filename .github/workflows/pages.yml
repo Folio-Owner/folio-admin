@@ -1,0 +1,49 @@
+# Publishes the admin site to GitHub Pages: https://<github-username>.github.io/<repository-name>/
+# Runs only when you press "Run workflow". It never runs by itself on a push.
+# Needs two repository variables (Settings > Secrets and variables > Actions > Variables):
+#   VITE_SUPABASE_URL       the Project URL
+#   VITE_SUPABASE_ANON_KEY  the publishable key. Never the secret or service_role key: the build refuses it.
+name: Publish admin site
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: actions/configure-pages@v6
+      - run: npm ci
+      - name: Check settings
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: test -n "$URL" && test -n "$KEY" || { echo "::error::Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as repository variables."; exit 1; }
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_BASE: /${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
