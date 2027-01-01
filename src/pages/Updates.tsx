@@ -137,11 +137,15 @@ export function Updates() {
                     : <Notice tone="warn">{t('لم تختر أي جهاز تجريبي، فلن يصل الإصدار إلى أحد حتى تختار.', 'No pilot device is chosen, so nobody receives it until you choose.')}</Notice>)}
                   {open.kind === 'public' && <>
                     <p>{t('يصل هذا الإصدار إلى كل جهاز لديه تجربة جارية أو ترخيص فعّال يشمله.', 'This release goes to every device with a running trial or an active license that covers it.')}</p>
+                    <p>{t('هذا التحديث مطلوب: عند فتح Folio في المرة القادمة لن يعمل البرنامج حتى يُثبَّت التحديث. العمل المفتوح الآن لا يتأثر.', 'This update is required: the next time Folio opens, it will not work until the update is installed. Work that is open now is not affected.')}</p>
                     {open.release.status === 'draft' && <Notice tone="warn">{t('لم يُجرَّب هذا الإصدار على الأجهزة التجريبية بعد.', 'This release has not been tried on pilot devices yet.')}</Notice>}
                     {open.release.status === 'stopped' && <Notice tone="warn">{t('أوقفت هذا الإصدار سابقاً. تأكد أن سبب الإيقاف زال.', 'You stopped this release before. Make sure the reason is gone.')}</Notice>}
                     {(!open.release.notes_ar || !open.release.notes_en) && <Notice tone="warn">{t('ملاحظات التحديث ناقصة بإحدى اللغتين.', 'The release notes are missing in one language.')}</Notice>}
                   </>}
-                  {open.kind === 'stopped' && <p>{t('لن تستلمه أجهزة جديدة. الأجهزة التي ثبّتته يبقى عليها حتى تنشر إصداراً أعلى.', 'No new device receives it. Devices that installed it keep it until you publish a higher version.')}</p>}
+                  {open.kind === 'stopped' && <>
+                    <p>{t('لن تستلمه أجهزة جديدة. الأجهزة التي ثبّتته يبقى عليها حتى تنشر إصداراً أعلى.', 'No new device receives it. Devices that installed it keep it until you publish a higher version.')}</p>
+                    <p>{t('الأجهزة التي تنتظر هذا التحديث تفتح Folio من جديد بدونه.', 'Devices waiting for this update can open Folio again without it.')}</p>
+                  </>}
                 </Dialog>
               )}
             </>
