@@ -11,4 +11,9 @@ import { demo } from './api'
 
 // GitHub Pages can't send the header that forbids framing, so the real site refuses to work inside another page:
 // otherwise a hostile page could show it invisibly and steer the owner's clicks.
-if (demo || window.top === window.self) createRoot(document.getElementById('root')!).render(<App />)
+// If we are inside another page, take over the whole window; either way never render inside a frame.
+const framed = window.top !== window.self
+if (framed && !demo) {
+  try { window.top!.location.replace(window.location.href) } catch { /* cross-origin: stay blank */ }
+}
+if (demo || !framed) createRoot(document.getElementById('root')!).render(<App />)
